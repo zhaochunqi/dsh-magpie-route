@@ -6,7 +6,7 @@ import { apply } from '../index.js'
 const ROUTE_URL = 'http://127.0.0.1:52404/plugins/magpie-route/route'
 
 /** Load the Host half against a minimal DSH context and expose its two hooks. */
-function host() {
+function host({ initiatorId } = {}) {
   const hooks = []
   let handler
   // Deliberately no `connection` member: 0.2.3 removed
@@ -25,7 +25,10 @@ function host() {
         return () => {}
       },
     },
-    get() {
+    get(service) {
+      if (service === 'agents' && initiatorId !== undefined) {
+        return { currentInitiator: () => ({ id: initiatorId }) }
+      }
       return undefined
     },
   }
@@ -33,11 +36,11 @@ function host() {
   assert.equal(typeof handler, 'function', 'register the same-origin dock route')
   return {
     /** Simulate DSH starting a magpie inference and return the headers it added. */
-    startRequest(provider = 'magpie') {
+    startRequest(provider = 'magpie', sessionId = 'session-A') {
       const headers = new Map()
       hooks
         .find(entry => entry.name === 'llm-pi-ai/request-headers')
-        .callback({ provider, baseURL: 'http://127.0.0.1:3425/v1', sessionId: 'session-A' }, headers, () => undefined)
+        .callback({ provider, baseURL: 'http://127.0.0.1:3425/v1', sessionId }, headers, () => undefined)
       return headers
     },
     get(query = '') {
@@ -105,6 +108,21 @@ test('a caught-up query is held until the next request starts', async t => {
   assert.ok(wakeMs >= 150 && wakeMs < 500, `wake should settle quickly, took ${wakeMs}ms`)
   const body = await (await held).json()
   assert.ok(body.lastRequestAt >= first.lastRequestAt)
+})
+
+test('tags the inference with the host session when an adapter rewrites request.sessionId', async t => {
+  stubGateway(t)
+  const api = host({ initiatorId: 'session-A' })
+
+  // Cache-affinity hooks (for example DS Bot's) rewrite options.sessionId
+  // before the header waterfall. That value is a cache key, not DSH's host id.
+  const headers = api.startRequest('magpie', 'h:session:rewritten')
+  assert.equal(headers.get('x-magpie-session'), 'session-A')
+
+  const response = await api.get('?session=session-A')
+  const body = await response.json()
+  assert.equal(body.kind, 'session')
+  assert.equal(body.routes[0].real, 'provider/model')
 })
 
 test('a session with no traffic yet parks until the first request', async t => {

@@ -44,6 +44,25 @@ function isMagpieProvider(provider) {
 }
 
 /**
+ * The DSH host session id for the inference being prepared.
+ *
+ * `request.sessionId` is not a safe conversation identity here: cache-affinity
+ * plugins (e.g. DS Bot) rewrite it for `llm/stream`, so it can be a one-way
+ * cache key (`h:session:<hash>`). The dock always queries with the host
+ * SessionId from its session-scoped slot; read the same identity from the
+ * initiating Agent instead. Calls outside an initiator boundary keep the old
+ * `request.sessionId` fallback.
+ */
+function hostSessionIdOf(ctx) {
+  try {
+    const id = ctx.get('agents')?.currentInitiator()?.id
+    return typeof id === 'string' && id.length > 0 ? id : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
  * Reduce a pi-ai provider endpoint to the magpie gateway root, where the
  * `/v1/magpie/*` read endpoints live.
  *
@@ -204,8 +223,9 @@ export function apply(ctx, config = {}) {
     if (isMagpieProvider(request.provider)) {
       const gateway = gatewayOriginOf(request.baseURL)
       if (gateway !== undefined) eventBaseURL = gateway
-      if (typeof request.sessionId === 'string' && request.sessionId.length > 0) {
-        headers.set('x-magpie-session', request.sessionId)
+      const sessionId = hostSessionIdOf(ctx) ?? request.sessionId
+      if (typeof sessionId === 'string' && sessionId.length > 0) {
+        headers.set('x-magpie-session', sessionId)
       }
       noteRequestStart()
     }
