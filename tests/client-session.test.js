@@ -17,6 +17,7 @@ async function registration(React, globals = {}) {
     ...globals,
   })
   const plugin = factory(name => {
+    if (name === 'react-dom') return { createPortal: node => node }
     assert.equal(name, 'react')
     return React
   })

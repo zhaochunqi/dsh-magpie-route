@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Magpie 真实路由",
-    "description": "把 magpie 路由组别名背后的真实上游模型直接显示在输入框下方（文本跟随 DSH 界面语言：中文“magpie 真实路由”，英文“magpie real route”）。Host 半给每次 magpie 推理加上 X-Magpie-Session，并读取 /v1/magpie/route 得到 Dock 所属会话当前/最近的路由（进行中请求显示已选定目标，不回退到全局 trace）；界面行每 15 秒自动刷新、点击刷新，读取 Host 半的同源路由 /plugins/magpie-route/route?session=...（浏览器无需直连网关）；路由入口先经过 DSH connection.requestRejection（Host/Origin 信任与浏览器认证）检查，并拒绝 Origin 不匹配的请求。只读，不发模型请求、不改路由；需要 magpie 网关正在运行。默认无需配置：Host 半会从 DSH 当前生效的 magpie provider 配置里自动取得网关地址——每次推理的 request.baseURL，首帧读 llm-pi-ai 的 providers.magpie.baseURL，最后才兜底 http://127.0.0.1:3425；只有要指向 DSH 之外的地址时才需在插件 config.baseURL 里覆盖。本插件不提供命令，也不提供 agent 工具。"
+    "description": "在输入框下方显示 magpie 路由背后的真实上游模型：常驻只保留状态点和真实模型，点击打开详情弹层查看请求别名、命中规则、状态、最近更新与数据源；别名与真实模型相同时不重复显示。Host 半给每次 magpie 推理加上 X-Magpie-Session，并通过 /v1/magpie/route 读取本会话当前/最近的路由，不回退到全局 trace；Client 轮询同源的 /plugins/magpie-route/route，由下一次 magpie 请求驱动刷新。只读，不发模型请求、不改路由；网关地址自动取自 DSH 的 magpie provider 配置。不提供命令，也不提供 agent 工具。"
   }
 }

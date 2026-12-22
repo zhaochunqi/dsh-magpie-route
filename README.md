@@ -9,15 +9,17 @@ A DeepSeek Harness (`dsh`) plugin that shows the **real upstream model** behind 
 DSH's model picker only knows the routing-group alias you configured (for example `magpie/group/daily`). The local magpie gateway decides which upstream provider/model actually serves each request, and that can change from turn to turn. This plugin reads the gateway's own route record and shows the real result.
 
 ```
-● magpie real route · magpie/group/daily → workbuddy/glm-5.3
+● workbuddy/glm-5.3
 ```
+
+Click for `magpie/group/daily → workbuddy/glm-5.3`, the matched rule, status, last update and data source.
 
 ## Features
 
-- **Composer dock line** — sits below the composer and refreshes immediately on click. It is event-driven, not on a fixed timer: an idle query is held by the Host until the next magpie request starts, and while a request is being routed the line polls once a second, so a new route appears within about a second. Shows the asked alias, the real `provider/model`, and the matched routing rule.
-- **Per DSH session** — the Host half tags each magpie inference with `X-Magpie-Session`, so the gateway can report this session's current/last route; an in-flight request shows its already-picked target with a "进行中 / in flight" marker.
-- **Follows the DSH UI language** — the line reads `magpie real route` in English and `magpie 真实路由` in Chinese (and switches live when the UI language changes).
-- Green dot = a route; red dot = the gateway is unreachable (click to retry); grey dot = no route yet.
+- **Composer dock line** — sits below the composer, gains a hover/focus background, and opens a details dialog on click (requested alias, real model, matched rule, status, last update and data source; Escape or an outside click closes it). It is event-driven, not on a fixed timer: an idle query is held by the Host until the next magpie request starts, and while a request is being routed the line polls once a second, so a new route appears within about a second. The visible line is just the status dot and the real `provider/model`; the alias is not repeated when it is already the real model.
+- **Per DSH session** — the Host half tags each magpie inference with `X-Magpie-Session`, so the gateway can report this session's current/last route; an in-flight request keeps its already-picked target and notes "进行中 / in flight" in the tooltip and details dialog.
+- **Follows the DSH UI language** — the tooltip and details dialog read `magpie real route` in English and `magpie 真实路由` in Chinese (and switch live when the UI language changes).
+- Green dot = a route; red dot = the gateway is unreachable; grey dot = no route yet. Click opens the details dialog.
 - Read-only: it sends no model request, changes no routing, and only adds one transport header.
 - **No command and no agent tool** — this plugin only displays the route.
 
@@ -46,8 +48,8 @@ No configuration is required. The Host half discovers the gateway from DSH itsel
 
 ## Limitations
 
-- Shows **this session's current/last route**. An in-flight request shows its already-picked target; the final served model is confirmed after magpie finishes.
-- Sessions without a route show an empty state. Switching sessions never substitutes another session's route.
+- Shows **this session's current/last route**. An in-flight request shows its already-picked target and notes it in the tooltip; the final served model is confirmed after magpie finishes.
+- Sessions without a route show a short `no route yet` state (the tooltip carries the session detail). Switching sessions never substitutes another session's route.
 - `trace` keeps a recent window (about 60 rows), not full history. For full history use `magpie usage --csv`.
 - `trace` reports `provider/model`; the final `served_model` (for example `hy4-free`) appears in `magpie usage --csv`.
 - Routing groups use session affinity and rules, so the "current real model" can change per turn.
