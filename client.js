@@ -286,7 +286,17 @@ window.__ModuleLoader__.load({
         document.addEventListener('pointerdown', onPointerDown, true)
         window.addEventListener('resize', onResize)
         const panel = document.getElementById(PANEL_ID)
-        if (panel !== null && typeof panel.focus === 'function') panel.focus({ preventScroll: true })
+        if (panel !== null) {
+          if (typeof panel.getBoundingClientRect === 'function') {
+            const box = panel.getBoundingClientRect()
+            if (box.left + box.width > window.innerWidth - 12) {
+              setPlacement(current => current === null
+                ? current
+                : { ...current, left: Math.max(12, window.innerWidth - 12 - box.width) })
+            }
+          }
+          if (typeof panel.focus === 'function') panel.focus({ preventScroll: true })
+        }
         return () => {
           document.removeEventListener('keydown', onKeyDown)
           document.removeEventListener('pointerdown', onPointerDown, true)
@@ -372,11 +382,10 @@ window.__ModuleLoader__.load({
         }
         const rect = event.currentTarget.getBoundingClientRect()
         const viewportWidth = window.innerWidth
-        const width = Math.max(220, Math.min(440, viewportWidth - 24))
         setPlacement({
-          left: Math.max(12, Math.min(rect.left, viewportWidth - width - 12)),
+          left: Math.max(12, rect.left),
           bottom: Math.max(12, window.innerHeight - rect.top + 8),
-          width,
+          maxWidth: Math.min(440, Math.max(200, viewportWidth - 24)),
           maxHeight: Math.max(120, Math.min(480, rect.top - 20)),
         })
         setOpen(true)
@@ -418,7 +427,8 @@ window.__ModuleLoader__.load({
           ...panelBaseStyle,
           left: placement.left,
           bottom: placement.bottom,
-          width: placement.width,
+          width: 'max-content',
+          maxWidth: placement.maxWidth,
           maxHeight: placement.maxHeight,
         },
       },
