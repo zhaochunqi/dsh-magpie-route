@@ -45,7 +45,6 @@ window.__ModuleLoader__.load({
         settled: '已完成',
         clickDetails: '点击查看详情',
         closeDetails: '点击收起详情',
-        detailsHint: '点击外部或按 Esc 关闭',
         realModel: '真实模型',
         requested: '请求别名',
         rule: '命中规则',
@@ -67,7 +66,6 @@ window.__ModuleLoader__.load({
         settled: 'settled',
         clickDetails: 'click for details',
         closeDetails: 'click to hide details',
-        detailsHint: 'click outside or press Esc to close',
         realModel: 'real model',
         requested: 'requested alias',
         rule: 'matched rule',
@@ -447,8 +445,7 @@ window.__ModuleLoader__.load({
         ])),
       panelNote
         ? h('p', { style: { margin: '10px 0 0', color: 'var(--dsw-alias-label-tertiary)' } }, panelNote)
-        : null,
-      h('div', { style: { marginTop: 10, color: 'var(--dsw-alias-label-tertiary)' } }, t.detailsHint))
+        : null)
 
       return h(React.Fragment, null, button, createPortal(panel, document.body))
     }

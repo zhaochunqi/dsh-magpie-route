@@ -290,10 +290,10 @@ test('clicking the dock opens a details dialog with the full route and closes ag
     '状态', '已完成',
     '最近更新', '12:34:56',
     '数据源', '/plugins/magpie-route/route',
-    '点击外部或按 Esc 关闭',
   ]) {
     assert.ok(content.includes(piece), `details dialog includes ${piece}`)
   }
+  assert.ok(!content.includes('点击外部或按 Esc 关闭'), 'the dialog has no close hint')
 
   openedButton.props.onClick(clickEvent())
   const closed = render()
