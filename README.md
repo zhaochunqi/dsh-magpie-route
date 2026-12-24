@@ -59,6 +59,10 @@ No configuration is required. The Host half discovers the gateway from DSH itsel
 
 Remove the `dsh-magpie-route` bundle from Plugin Manager, or `remove_bundle` it from the profile.
 
+## Related
+
+- [pi-magpie-route](https://github.com/zhaochunqi/pi-magpie-route) — the same idea for [pi](https://pi.dev): shows the model magpie actually ran in the footer status line.
+
 ## License
 
 MIT. This is an unofficial integration; magpie is a separate product, and this project is not affiliated with it.

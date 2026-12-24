@@ -59,6 +59,10 @@ DSH 的模型选择器只知道你配置的路由组别名（例如 `magpie/grou
 
 在 Plugin Manager 里移除 `dsh-magpie-route`，或用 `remove_bundle`。
 
+## 相关
+
+- [pi-magpie-route](https://github.com/zhaochunqi/pi-magpie-route) —— 同样的东西给 [pi](https://pi.dev) 用：在 footer 状态行显示 magpie 实际跑的模型。
+
 ## 许可证
 
 MIT。非官方集成；magpie 是独立产品，本项目与其无隶属关系。
