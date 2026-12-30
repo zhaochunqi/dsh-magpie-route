@@ -25,7 +25,7 @@ Click for `magpie/group/daily → workbuddy/glm-5.3`, the matched rule, status, 
 
 ## Requirements
 
-- DeepSeek Harness with the composer dock slot (0.2.x).
+- DeepSeek Harness with the composer dock slot (0.2.x through 0.4.x).
 - A running [magpie](https://usemagpie.ai) gateway. The plugin follows the endpoint DSH already uses for the `magpie` provider, so it tracks whatever host/port your DSH profile configures (default `http://127.0.0.1:3425`).
 
 ## Install

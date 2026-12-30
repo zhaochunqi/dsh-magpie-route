@@ -25,7 +25,7 @@ DSH 的模型选择器只知道你配置的路由组别名（例如 `magpie/grou
 
 ## 要求
 
-- 带 composer dock slot 的 DeepSeek Harness（0.2.x）。
+- 带 composer dock slot 的 DeepSeek Harness（0.2.x 至 0.4.x）。
 - 正在运行的 [magpie](https://usemagpie.ai) 网关。插件会跟随 DSH 里 `magpie` provider 已经使用的地址，所以 DSH profile 配的是哪个主机/端口就跟哪个（默认 `http://127.0.0.1:3425`）。
 
 ## 安装
